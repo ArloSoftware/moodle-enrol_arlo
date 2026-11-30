@@ -210,6 +210,8 @@ class outcomes_job extends job {
             // Display retry error to admin on job page
             $trace->output("$apiretryerrorpt1 $user->id $apiretryerrorpt2");
         } else {
+            $pushed = false;
+            $flagged = $registrationpersistent->get('updatesource');
             try {
                 if (!$user) {
                     throw new moodle_exception('moodleaccountdoesnotexist');
@@ -217,6 +219,9 @@ class outcomes_job extends job {
                 $registrationid = $registrationpersistent->get('sourceid');
                 $sourceregistration = external::get_registration_resource($registrationid);
 
+                // Cleared before progress is read, so a change flagged while pushing is pushed next run.
+                $pushtime = time();
+                $DB->set_field('enrol_arlo_registration', 'updatesource', 0, ['id' => $registrationinfo->id]);
                 $learnerprogress = new learner_progress($course, $user);
                 $data = $learnerprogress->get_keyed_data_for_arlo();
 
@@ -256,14 +261,24 @@ class outcomes_job extends job {
                         }
                         $pluginconfig->set('redirectcount', 0);
                     }
-                    $apistatus == 200 ? $registrationpersistent->set('updatesource', 0) : null;
-                    $registrationpersistent->set('timelastrequest', time());
-                    $registrationpersistent->save();
+                    $pushed = $apistatus == 200;
+                    $update = [
+                        'id' => $registrationinfo->id,
+                        'redirectcounter' => $registrationpersistent->get('redirectcounter'),
+                        'timelastrequest' => time(),
+                    ];
+                    if ($pushed) {
+                        $update['timeoutcomepushed'] = $pushtime;
+                    }
+                    $DB->update_record('enrol_arlo_registration', $update);
                 }
             } catch (Exception $exception) {
                 debugging($exception->getMessage(), DEBUG_DEVELOPER);
                 $registrationpersistent->set('errormessage', $exception->getMessage());
             } finally {
+                if (!$pushed && $flagged) {
+                    $DB->set_field('enrol_arlo_registration', 'updatesource', 1, ['id' => $registrationinfo->id]);
+                }
                 $sql = "SELECT *
                           FROM {enrol_arlo_scheduledjob}
                          WHERE area = :area

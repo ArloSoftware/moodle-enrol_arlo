@@ -147,6 +147,10 @@ class registration_persistent extends persistent {
                 'type' => PARAM_INT,
                 'default' => 0
             ),
+            'timeoutcomepushed' => [
+                'type' => PARAM_INT,
+                'default' => 0,
+            ],
             'errormessage' => array(
                 'type' => PARAM_RAW,
                 'null' => NULL_ALLOWED,

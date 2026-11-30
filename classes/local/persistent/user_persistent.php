@@ -495,7 +495,11 @@ class user_persistent extends persistent {
 
         require_once($CFG->dirroot . '/user/lib.php');
         $updatepassword = get_config('enrol_arlo', 'disableforcepasswordchange') ? false : true;
-        $id = user_create_user($record, $updatepassword, false);
+        if (method_exists(\core\user::class, 'create_user')) {
+            $id = \core\user::create_user($record, $updatepassword, false);
+        } else {
+            $id = user_create_user($record, $updatepassword, false);
+        }
         $this->raw_set('id', $id);
 
         // We ensure that this is flagged as validated.
@@ -562,7 +566,11 @@ class user_persistent extends persistent {
 
         require_once($CFG->dirroot . '/user/lib.php');
         // Save the record.
-        $result = user_update_user($record, true, false);
+        if (method_exists(\core\user::class, 'update_user')) {
+            $result = \core\user::update_user($record, true, false);
+        } else {
+            $result = user_update_user($record, true, false);
+        }
 
         // After update hook.
         $this->after_update($result);

@@ -17,7 +17,6 @@
 define('CLI_SCRIPT', true);
 require(dirname(dirname(dirname(dirname(__FILE__)))).'/config.php');
 require_once($CFG->libdir.'/clilib.php');         // CLI only functions.
-require_once($CFG->libdir.'/cronlib.php');
 require_once($CFG->dirroot.'/enrol/arlo/lib.php');
 
 // We may need a lot of memory here.
@@ -65,7 +64,7 @@ if (!enrol_is_enabled('arlo')) {
     cli_error(get_string('pluginnotenabled', 'enrol_arlo'), 2);
 }
 
-cron_setup_user();
+\core\cron::setup_user();
 
 if (empty($options['verbose'])) {
     $trace = new null_progress_trace();
