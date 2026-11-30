@@ -78,6 +78,10 @@ class arlo_plugin_config extends plugin_config {
                 'type' => PARAM_INT,
                 'default' => 5
             ],
+            'maxretries' => [
+                'type' => PARAM_INT,
+                'default' => 500,
+            ],
             'enablecommunication' => [
                 'type' => PARAM_INT,
                 'default' => 1

@@ -28,9 +28,9 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin            = new stdClass();
 
-$plugin->version   = 2026102700;
-$plugin->requires  = 2022112800;        // See http://docs.moodle.org/dev/Moodle_Version
+$plugin->version   = 2026113000;
+$plugin->requires  = 2024100700;        // Moodle 4.5.
 $plugin->component = 'enrol_arlo';      // Full name of the plugin (used for diagnostics).
-$plugin->release   = '5.2.1';       // Human-friendly version name.
+$plugin->release   = '5.3.0';       // Human-friendly version name.
 $plugin->maturity  = MATURITY_STABLE;   // This version's maturity level.
-$plugin->supported = [405, 502];     // Supported Moodle versions.
+$plugin->supported = [405, 503];     // Supported Moodle versions.

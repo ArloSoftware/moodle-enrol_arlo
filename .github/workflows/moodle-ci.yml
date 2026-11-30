@@ -8,7 +8,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:16
+        image: postgres:${{ matrix.pg }}
         env:
           POSTGRES_USER: 'postgres'
           POSTGRES_HOST_AUTH_METHOD: 'trust'
@@ -19,9 +19,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4']
         include:
-          - moodle-branch: 'MOODLE_502_STABLE'
+          - {moodle-branch: 'MOODLE_405_STABLE', php: '8.1', pg: '13'}
+          - {moodle-branch: 'MOODLE_405_STABLE', php: '8.3', pg: '13'}
+          - {moodle-branch: 'MOODLE_500_STABLE', php: '8.4', pg: '14'}
+          - {moodle-branch: 'MOODLE_501_STABLE', php: '8.4', pg: '15'}
+          - {moodle-branch: 'MOODLE_502_STABLE', php: '8.4', pg: '16'}
+          - {moodle-branch: 'MOODLE_503_STABLE', php: '8.4', pg: '17'}
 
     steps:
       - name: Check out repository code
