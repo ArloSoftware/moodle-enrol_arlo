@@ -172,7 +172,7 @@ class outcomes_job extends job {
                     $registrationinfo->courseid = $enrolmentinstance->courseid;
                     $outcomeadhoctask = new outcome_adhoc();
                     $outcomeadhoctask->set_custom_data($registrationinfo);
-                    \core\task\manager::queue_adhoc_task($outcomeadhoctask);
+                    \core\task\manager::queue_adhoc_task($outcomeadhoctask, true);
                 }
             }
             $lock->release();
@@ -200,6 +200,9 @@ class outcomes_job extends job {
         $plugin = api::get_enrolment_plugin();
         $pluginconfig = $plugin->get_plugin_config();
         $registrationpersistent = new registration_persistent($registrationid);
+        if (!$registrationpersistent->get('updatesource')) {
+            return;
+        }
         $user = core_user::get_user($registrationpersistent->get('userid'));
         $apiretryerrorpt1 = get_string('apiretryerrorpt1', 'enrol_arlo');
         $apiretryerrorpt2 = get_string('apiretryerrorpt2', 'enrol_arlo');

@@ -142,4 +142,34 @@ final class outcomes_job_test extends \advanced_testcase {
 
         $this->assertEquals(0, get_config('enrol_arlo', 'enablecommunication'));
     }
+
+    /**
+     * A second task queued for a registration already pushed sends nothing.
+     *
+     * @covers \enrol_arlo\local\job\outcomes_job::process_single_outcome
+     */
+    public function test_pushed_registration_is_not_pushed_again(): void {
+        $this->mock_push(200);
+        outcomes_job::process_single_outcome($this->registrationinfo, new \null_progress_trace());
+        $history = [];
+        $stack = HandlerStack::create(new MockHandler([new Response(500)]));
+        $stack->push(\GuzzleHttp\Middleware::history($history));
+        client::set_test_handler($stack);
+
+        outcomes_job::process_single_outcome($this->registrationinfo, new \null_progress_trace());
+
+        $this->assertCount(0, $history);
+    }
+
+    /**
+     * A registration still flagged is not queued again while its task is waiting.
+     *
+     * @covers \enrol_arlo\local\job\outcomes_job::run
+     */
+    public function test_flagged_registration_is_queued_once(): void {
+        \enrol_arlo\api::run_outcome_jobs();
+        \enrol_arlo\api::run_outcome_jobs();
+
+        $this->assertCount(1, \core\task\manager::get_adhoc_tasks(\enrol_arlo\task\outcome_adhoc::class));
+    }
 }
