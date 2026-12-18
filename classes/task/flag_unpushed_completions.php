@@ -53,8 +53,9 @@ class flag_unpushed_completions extends scheduled_task {
                    AND cc.timecompleted >= ear.timeoutcomepushed";
         // Two days, so a completion still waiting for its push on one run is checked again on the next.
         $ids = $DB->get_fieldset_sql($sql, ['enrol' => 'arlo', 'since' => time() - 2 * DAYSECS]);
-        foreach ($ids as $id) {
-            $DB->set_field('enrol_arlo_registration', 'updatesource', 1, ['id' => $id]);
+        foreach (array_chunk($ids, 500) as $chunk) {
+            [$insql, $params] = $DB->get_in_or_equal($chunk);
+            $DB->set_field_select('enrol_arlo_registration', 'updatesource', 1, "id $insql", $params);
         }
         mtrace(count($ids) . ' unpushed course completions flagged.');
     }
