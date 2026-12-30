@@ -642,5 +642,17 @@ function xmldb_enrol_arlo_upgrade($oldversion) {
 
         upgrade_plugin_savepoint(true, 2026102700, 'enrol', 'arlo');
     }
+    if ($oldversion < 2026112700) {
+        // Define field timeoutcomepushed to be added to enrol_arlo_registration.
+        $table = new xmldb_table('enrol_arlo_registration');
+        $field = new xmldb_field('timeoutcomepushed', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'timemodified');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        // Arlo savepoint reached.
+        upgrade_plugin_savepoint(true, 2026112700, 'enrol', 'arlo');
+    }
+
     return true;
 }

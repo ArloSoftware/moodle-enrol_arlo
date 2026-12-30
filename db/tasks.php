@@ -95,4 +95,13 @@ $tasks = [
         'month' => '*',
         'disabled' => 0
     ],
+    [
+        'classname' => 'enrol_arlo\task\flag_unpushed_completions',
+        'blocking' => 0,
+        'minute' => '30',
+        'hour' => '0',
+        'day' => '*',
+        'month' => '*',
+        'dayofweek' => '*',
+    ],
 ];

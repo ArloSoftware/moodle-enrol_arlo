@@ -37,9 +37,6 @@ class provider_test extends \core_privacy\tests\provider_testcase {
         global $CFG;
         require_once($CFG->dirroot . '/enrol/arlo/lib.php');
 
-        if (!class_exists('core_privacy\manager')) {
-            $this->markTestSkipped('Moodle version does not support privacy subsystem.');
-        }
         /** @var enrol_arlo_generator $plugingenerator */
         $this->plugingenerator = $this->getDataGenerator()->get_plugin_generator('enrol_arlo');
         // Enable and setup plugin.
@@ -231,10 +228,6 @@ class provider_test extends \core_privacy\tests\provider_testcase {
     public function test_delete_data_for_users() {
         global $DB;
 
-        if (!interface_exists('\core_privacy\local\request\core_userlist_provider')) {
-            $this->markTestSkipped('Moodle version does not support privacy version.');
-        }
-
         $this->resetAfterTest();
 
         $user1 = $this->getDataGenerator()->create_user();
@@ -295,10 +288,6 @@ class provider_test extends \core_privacy\tests\provider_testcase {
      */
     public function test_get_users_in_context() {
         global $DB;
-
-        if (!interface_exists('\core_privacy\local\request\core_userlist_provider')) {
-            $this->markTestSkipped('Moodle version does not support privacy version.');
-        }
 
         $this->resetAfterTest();
 

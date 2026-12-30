@@ -69,10 +69,6 @@ class administrator_notification {
         }
         $user = create_user_for_email($erroremail);
 
-        $extendedproperties = true;
-        if (moodle_major_version() < 3.4) {
-            $extendedproperties = false;
-        }
         $url = new moodle_url('/enrol/arlo/admin/unsuccessfulenrolments.php');
         $params = ['report' => $url->out()];
         $message                    = new message();
@@ -86,11 +82,9 @@ class administrator_notification {
         $message->fullmessagehtml   = get_string('unsuccessfulenrolment_fullmessagehtml', 'enrol_arlo', $params);
         $message->smallmessage      = get_string('unsuccessfulenrolment_smallmessage', 'enrol_arlo', $params);
         $message->notification      = 1;
-        if ($extendedproperties) {
-            $message->courseid          = SITEID;
-            $message->contexturl        = $url;
-            $message->contexturlname    = 'Report';
-        }
+        $message->courseid          = SITEID;
+        $message->contexturl        = $url;
+        $message->contexturlname    = 'Report';
     }
 
     /**
@@ -107,10 +101,6 @@ class administrator_notification {
         }
         $user = create_user_for_email($erroremail);
 
-        $extendedproperties = true;
-        if (moodle_major_version() < 3.4) {
-            $extendedproperties = false;
-        }
         $url = new moodle_url('/admin/settings.php', ['section' => 'enrolsettingsarlo']);
         $params = ['url' => $url->out()];
 
@@ -125,11 +115,9 @@ class administrator_notification {
         $message->fullmessagehtml   = get_string('invalidcredentials_fullmessagehtml', 'enrol_arlo', $params);
         $message->smallmessage      = get_string('invalidcredentials_smallmessage', 'enrol_arlo', $params);
         $message->notification      = 1;
-        if ($extendedproperties) {
-            $message->courseid          = SITEID;
-            $message->contexturl        = $url;
-            $message->contexturlname    = 'Connection';
-        }
+        $message->courseid          = SITEID;
+        $message->contexturl        = $url;
+        $message->contexturlname    = 'Connection';
         message_send($message);
     }
 
@@ -148,10 +136,6 @@ class administrator_notification {
         }
         $user = create_user_for_email($erroremail);
 
-        $extendedproperties = true;
-        if (moodle_major_version() < 3.4) {
-            $extendedproperties = false;
-        }
         $url = new moodle_url('/user/profile.php', ['id' => $usersuspended->id]);
         $params = ['fullname' => fullname($usersuspended), 'profileurl' => $url->out()];
         $message                    = new message();
@@ -165,11 +149,9 @@ class administrator_notification {
         $message->fullmessagehtml   = get_string('suspendeduser_fullmessagehtml', 'enrol_arlo', $params);
         $message->smallmessage      = get_string('suspendeduser_smallmessage', 'enrol_arlo', $params);
         $message->notification      = 1;
-        if ($extendedproperties) {
-            $message->courseid          = SITEID;
-            $message->contexturl        = $url->out();
-            $message->contexturlname    = get_string('browseuserprofile', 'enrol_arlo');
-        }
+        $message->courseid          = SITEID;
+        $message->contexturl        = $url->out();
+        $message->contexturlname    = get_string('browseuserprofile', 'enrol_arlo');
         message_send($message);
     }
 }

@@ -24,10 +24,6 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-if (!class_exists('GuzzleHttp\Client')) {
-    require_once(__DIR__ . '/vendor/autoload.php');
-}
-
 require_once($CFG->dirroot . '/group/lib.php');
 
 use enrol_arlo\Arlo\AuthAPI\Enum\EventStatus;
@@ -130,7 +126,7 @@ class enrol_arlo_plugin extends enrol_plugin {
         if (!empty($instance->customint2) && $instance->customint2 != self::CREATE_GROUP) {
             $exists = $DB->record_exists('groups', ['id' => $instance->customint2]);
             if ($exists) {
-                groups_add_member($instance->customint2, $user->id, 'enrol_arlo');
+                groups_add_member($instance->customint2, $user->id, 'enrol_arlo', $instance->id);
             }
         }
         // Do not send welcome email for users that have a user enrolment both active and inactive.
@@ -165,9 +161,43 @@ class enrol_arlo_plugin extends enrol_plugin {
         }
         if ($unenrolaction == ENROL_EXT_REMOVED_UNENROL) {
             parent::unenrol_user($instance, $user->id);
+            $this->remove_from_instance_group($instance, $user->id);
         }
         if ($unenrolaction == ENROL_EXT_REMOVED_SUSPENDNOROLES) {
             $this->suspend_and_remove_roles($instance, $user->id);
+            $this->remove_from_instance_group($instance, $user->id);
+        }
+    }
+
+    /**
+     * Remove a user from the group of an instance, unless another active Arlo enrolment in the course uses that group.
+     *
+     * @param stdClass $instance
+     * @param int $userid
+     */
+    private function remove_from_instance_group(stdClass $instance, int $userid): void {
+        global $DB;
+        if (empty($instance->customint2) || $instance->customint2 == self::CREATE_GROUP) {
+            return;
+        }
+        $sql = "SELECT 1
+                  FROM {enrol} e
+                  JOIN {user_enrolments} ue ON ue.enrolid = e.id
+                 WHERE e.enrol = 'arlo' AND e.courseid = :courseid AND e.customint2 = :groupid AND e.id <> :instanceid
+                       AND ue.userid = :userid AND ue.status = :active";
+        $params = [
+            'courseid' => $instance->courseid,
+            'groupid' => $instance->customint2,
+            'instanceid' => $instance->id,
+            'userid' => $userid,
+            'active' => ENROL_USER_ACTIVE,
+        ];
+        if ($DB->record_exists_sql($sql, $params)) {
+            return;
+        }
+        $conditions = ['groupid' => $instance->customint2, 'userid' => $userid, 'component' => 'enrol_arlo'];
+        if ($DB->record_exists('groups_members', $conditions)) {
+            groups_remove_member($instance->customint2, $userid);
         }
     }
 

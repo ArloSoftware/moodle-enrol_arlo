@@ -66,11 +66,7 @@ class contact implements renderable, templatable {
     public function export_for_template(renderer_base $output) {
         $contact = $this->contact;
         $user = $contact->get_associated_user();
-        if (moodle_major_version() < 3.4) {
-            $enrolurl = new moodle_url('/enrol/users.php');
-        } else {
-            $enrolurl = new moodle_url('/user/index.php');
-        }
+        $enrolurl = new moodle_url('/user/index.php');
         $pluginconfig = api::get_enrolment_plugin()->get_plugin_config();
         $allowunenrolaccessed = $pluginconfig->get('allowunenrolaccessedui');
         $data = new stdClass();
